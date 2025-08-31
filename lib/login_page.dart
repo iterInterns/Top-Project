@@ -15,33 +15,35 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
+  // ------------------ CHANGÉ: plus de navigation après signIn ------------------
   Future<void> _signInWithEmailAndPassword() async {
     try {
-      final userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const Scaffold(
-            body: Center(child: Text('Connexion réussie')),
-          ),
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Connexion réussie')),
+        );
+      }
+      // NE PAS NAVIGUER -> AuthGate bascule automatiquement vers ChatScreen
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: ${e.toString()}')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur: ${e.toString()}')),
+        );
+      }
     }
   }
 
+  // ------------------ CHANGÉ: plus de navigation après Google signIn ------------------
   Future<void> _signInWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
       if (googleUser == null) return;
 
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final googleAuth = await googleUser.authentication;
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
@@ -49,18 +51,18 @@ class _LoginPageState extends State<LoginPage> {
 
       await FirebaseAuth.instance.signInWithCredential(credential);
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const Scaffold(
-            body: Center(child: Text('Connexion Google réussie')),
-          ),
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Connexion Google réussie')),
+        );
+      }
+      // NE PAS NAVIGUER -> AuthGate bascule automatiquement vers ChatScreen
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur Google: ${e.toString()}')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur Google: ${e.toString()}')),
+        );
+      }
     }
   }
 
@@ -70,22 +72,22 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: const Color(0xFFE6EEFF),
       body: Column(
         children: [
-          // 🎯 Bande noire avec logo à gauche
+          // 🎯 Bande noire avec logo à gauche (inchangé)
           Container(
             width: double.infinity,
-            height:80,
+            height: 80,
             color: Colors.black,
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Image.asset(
                 'assets/itercore_logo.png',
-                height:50,
+                height: 50,
               ),
             ),
           ),
 
-          // 🧾 Formulaire de connexion
+          // 🧾 Formulaire de connexion (inchangé)
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -138,6 +140,8 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
                   const SizedBox(height: 16),
+
+                  // Bouton Email/Password (inchangé visuellement)
                   ElevatedButton(
                     onPressed: _signInWithEmailAndPassword,
                     style: ElevatedButton.styleFrom(
@@ -148,6 +152,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     child: const Text('Log In', style: TextStyle(fontSize: 16)),
                   ),
+
                   const SizedBox(height: 24),
                   Row(children: const <Widget>[
                     Expanded(child: Divider()),
@@ -158,6 +163,8 @@ class _LoginPageState extends State<LoginPage> {
                     Expanded(child: Divider()),
                   ]),
                   const SizedBox(height: 16),
+
+                  // Bouton Google (inchangé visuellement)
                   OutlinedButton.icon(
                     onPressed: _signInWithGoogle,
                     icon: Image.asset('assets/google_logo.png', height: 24),
@@ -167,6 +174,7 @@ class _LoginPageState extends State<LoginPage> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
+
                   const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
